@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sorich Foils – Financial Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-main: #020617;
+      --bg-panel: #020b2a;
+      --bg-card: #0b1437;
+      --accent-blue: #3b82f6;
+      --accent-green: #22c55e;
+      --accent-red: #f97373;
+      --accent-amber: #facc15;
+      --accent-violet: #a855f7;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border-subtle: rgba(148, 163, 184, 0.35);
+      --radius-lg: 18px;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.3), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.2), transparent 55%),
+        var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 24px;
+    }
+
+    .shell {
+      display: flex;
+      width: 100%;
+      max-width: 1400px;
+      min-height: 740px;
+      background: radial-gradient(circle at top right, #020617 0, #020617 40%, #000 110%);
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.9);
+    }
+
+    /* SIDEBAR -------------------------------------------------------- */
+    .sidebar {
+      width: 210px;
+      background: linear-gradient(180deg, #020617 0%, #020617 40%, #020617 100%);
+      border-right: 1px solid rgba(30, 64, 175, 0.8);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .logo-block {
+      margin-bottom: 6px;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .brand span {
+      color: var(--accent-blue);
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .sidebar-section {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 16px;
+      padding: 10px 10px 12px;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.9);
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .year-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .year-pill {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.32), rgba(15, 23, 42, 0.98));
+      color: #e5e7eb;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.16s ease-out;
+    }
+
+    .year-pill span.badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #bbf7d0;
+    }
+
+    .year-pill.active {
+      background: linear-gradient(135deg, #3b82f6, #22c55e);
+      border-color: rgba(191, 219, 254, 0.9);
+      box-shadow: 0 0 0 1px rgba(129, 230, 217, 0.7);
+    }
+
+    .year-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 1);
+    }
+
+    .footer-note {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: auto;
+      opacity: 0.8;
+    }
+
+    /* MAIN AREA ------------------------------------------------------ */
+    .main {
+      flex: 1;
+      padding: 18px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-block h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .title-block p {
+      font-size: 11px;
+      margin-top: 4px;
+      color: var(--text-muted);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-blue);
+    }
+
+    .chip-dot.green { background: var(--accent-green); }
+    .chip-dot.red { background: var(--accent-red); }
+    .chip-dot.amber { background: var(--accent-amber); }
+
+    /* KPI GRID -------------------------------------------------------- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), rgba(2, 6, 23, 0.95));
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.14), transparent 60%);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .kpi-card-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .kpi-main {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .kpi-unit {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .kpi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .kpi-pill span.value {
+      font-weight: 600;
+      color: var(--accent-green);
+    }
+
+    .negative .kpi-main,
+    .negative .value {
+      color: var(--accent-red) !important;
+    }
+
+    /* CHART AREA ------------------------------------------------------ */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1.8fr;
+      gap: 16px;
+      margin-top: 4px;
+    }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px 16px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: -35%;
+      background: radial-gradient(circle at top right, rgba(129, 140, 248, 0.25), transparent 60%);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .panel-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .panel-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 300px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      margin-top: 8px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+    }
+
+    .legend-dot.rev { background: var(--accent-amber); }
+    .legend-dot.pat { background: var(--accent-green); }
+    .legend-dot.networth { background: var(--accent-blue); }
+    .legend-dot.working { background: var(--accent-violet); }
+
+    /* RESPONSIVE ------------------------------------------------------ */
+    @media (max-width: 1100px) {
+      .shell {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 16px;
+        overflow-x: auto;
+      }
+      .sidebar-section {
+        min-width: 200px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 12px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .title-block h1 {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo-block">
+      <div class="brand">Sorich Foils <span>Pvt. Ltd.</span></div>
+      <div class="subtitle">Profit &amp; Loss • Balance Sheet • Ratios</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Financial Year</div>
+      <div class="year-list">
+        <!-- Chronological order -->
+        <button class="year-pill" data-year="FY 21-22">FY 21–22</button>
+        <button class="year-pill" data-year="FY 22-23">FY 22–23</button>
+        <button class="year-pill" data-year="FY 23-24">FY 23–24</button>
+        <button class="year-pill" data-year="FY 24-25">FY 24–25</button>
+        <button class="year-pill active" data-year="FY 25-26 Sep">
+          FY 25–26 (Sep)
+          <span class="badge">Latest</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      All numbers in INR. Dashboard summarises audited P&amp;L and Balance Sheet metrics with key ratios.
+    </p>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="title-block">
+        <h1>Financial KPI Dashboard</h1>
+        <p id="selected-year-label">Sorich Foils Pvt. Ltd. · FY 25–26 (Sep)</p>
+      </div>
+
+      <div class="chip-row">
+        <div class="chip">
+          <span class="chip-dot amber"></span>Revenue &amp; Profitability
+        </div>
+        <div class="chip">
+          <span class="chip-dot green"></span>Balance Sheet Strength
+        </div>
+        <div class="chip">
+          <span class="chip-dot red"></span>Leverage &amp; Turnover
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+      <!-- Revenue -->
+      <article class="kpi-card">
+        <div class="kpi-card-content">
+          <div class="kpi-label">Revenue</div>
+          <div class="kpi-value-row">
+            <span class="kpi-main" id="rev-value"></span>
+            <span class="kpi-unit">INR</span>
+          </div>
+          <p class="kpi-sub">Top-line for the selected financial year.</p>
+        </div>
+      </article>
+
+      <!-- Gross Profit -->
+      <article class="kpi-card">
+        <div class="kpi-card-content">
+          <div class="kpi-label">Gross Profit</div>
+          <div class="kpi-value-row">
+            <span class="kpi-main" id="gp-value"></span>
+            <span class="kpi-unit">INR</span>
+          </div>
+          <p class="kpi-sub">
+            Gross margin: <span class="kpi-pill"><span>GP%</span>
+            <span class="value" id="gp-pct"></span></span>
+          </p>
+        </div>
+      </article>
+
+      <!-- EBITDA -->
+      <article class="kpi-card">
+        <div class="kpi-card-content">
+          <div class="kpi-label">EBITDA</div>
+          <div class="kpi-value-row">
+            <span class="kpi-main" id="ebitda-value"></span>
+            <span class="kpi-unit">INR</span>
+          </div>
+          <p class="kpi-sub">
+            EBITDA margin:
+            <span class="kpi-pill"><span>EBITDA%</span>
+            <span class="value" id="ebitda-pct"></span></span>
+          </p>
+        </div>
+      </article>
+
+      <!-- PAT -->
+      <article class="kpi-card" id="pat-card">
+        <div class="kpi-card-content">
+          <div class="kpi-label">Profit After Tax (PAT)</div>
+          <div class="kpi-value-row">
+            <span class="kpi-main" id="pat-value"></span>
+            <span class="kpi-unit">INR</span>
+          </div>
+          <p class="kpi-sub">
+            PAT margin:
+            <span class="kpi-pill"><span>PAT%</span>
+            <span class="value" id="pat-pct"></span></span>
+          </p>
+        </div>
+      </article>
+
+      <!-- Net Worth -->
+      <article class="kpi-card">
+        <div class="kpi-card-content">
+          <div class="kpi-label">Net Worth</div>
+          <div class="kpi-value-row">
+            <span class="kpi-main" id="networth-value"></span>
+            <span class="kpi-unit">INR</span>
+          </div>
+          <p class="kpi-sub">Shareholders’ funds (equity plus reserves).</p>
+        </div>
+      </article>
+
+      <!-- Working Capital -->
+      <article class="kpi-card">
+        <div class="kpi-card-content">
+          <div class="kpi-label">Working Capital</div>
+          <div class="kpi-value-row">
+            <span class="kpi-main" id="wc-value"></span>
+            <span class="kpi-unit">INR</span>
+          </div>
+          <p class="kpi-sub">Current assets minus current liabilities.</p>
+        </div>
+      </article>
+
+      <!-- Total Assets -->
+      <article class="kpi-card">
+        <div class="kpi-card-content">
+          <div class="kpi-label">Total Assets / Liabilities</div>
+          <div class="kpi-value-row">
+            <span class="kpi-main" id="assets-value"></span>
+            <span class="kpi-unit">INR</span>
+          </div>
+          <p class="kpi-sub">Balance sheet total (assets = equity + liabilities).</p>
+        </div>
+      </article>
+
+      <!-- Turnover Ratios -->
+      <article class="kpi-card">
+        <div class="kpi-card-content">
+          <div class="kpi-label">Turnover Ratios</div>
+          <p class="kpi-sub">
+            <span class="kpi-pill">
+              <span>Debtors Turnover</span>
+              <span class="value" id="debtors-turnover"></span>
+            </span>
+          </p>
+          <p class="kpi-sub" style="margin-top:6px;">
+            <span class="kpi-pill">
+              <span>Creditors Turnover</span>
+              <span class="value" id="creditors-turnover"></span>
+            </span>
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- CHART PANELS -->
+    <section class="bottom-grid">
+      <!-- Revenue & PAT -->
+      <article class="panel">
+        <div class="panel-content">
+          <div class="panel-title">Revenue &amp; PAT Trend</div>
+          <div class="panel-sub">Five-year view of top-line and profit after tax.</div>
+          <div class="chart-wrap">
+            <canvas id="revPatChart"></canvas>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item">
+              <span class="legend-dot rev"></span><span>Revenue</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot pat"></span><span>PAT</span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Net Worth & Working Capital -->
+      <article class="panel">
+        <div class="panel-content">
+          <div class="panel-title">Balance Sheet Strength</div>
+          <div class="panel-sub">Net worth and working capital compared over time.</div>
+          <div class="chart-wrap">
+            <canvas id="bsChart"></canvas>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item">
+              <span class="legend-dot networth"></span><span>Net Worth</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot working"></span><span>Working Capital</span>
+            </span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<!-- Chart.js from CDN (needs internet once, then cached) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // ===== YEARS IN CHRONOLOGICAL ORDER =====
+  const years = ["FY 21-22", "FY 22-23", "FY 23-24", "FY 24-25", "FY 25-26 Sep"];
+
+  // ===== STATIC RAW DATA (FROM YOUR FILE) =====
+  const data = {
+    "FY 25-26 Sep": {
+      revenue: 183522294,
+      grossProfit: 36938069,
+      gpPct: 20,
+      ebitda: 12150367,
+      ebitdaPct: 7,
+      pbt: 8329822,
+      pbtPct: 5,
+      pat: 8329822,
+      patPct: 5,
+      totalAssets: 485823262,
+      netWorth: 358581805,
+      workingCapital: 252489247,
+      debtorsTurnover: null,
+      creditorsTurnover: null
+    },
+    "FY 24-25": {
+      revenue: 401104224,
+      grossProfit: 79181404,
+      gpPct: 20,
+      ebitda: 31532013,
+      ebitdaPct: 8,
+      pbt: 22284740,
+      pbtPct: 6,
+      pat: 15581818,
+      patPct: 4,
+      totalAssets: 488168563,
+      netWorth: 350251983,
+      workingCapital: 244412092,
+      debtorsTurnover: 5.24,
+      creditorsTurnover: 4.49
+    },
+    "FY 23-24": {
+      revenue: 181057931,
+      grossProfit: 49404998,
+      gpPct: 27,
+      ebitda: 30981686,
+      ebitdaPct: 17,
+      pbt: 21936852,
+      pbtPct: 12,
+      pat: 15322873,
+      patPct: 8,
+      totalAssets: 384702800,
+      netWorth: 171520170,
+      workingCapital: 155677960,
+      debtorsTurnover: 6.28,
+      creditorsTurnover: 1.20
+    },
+    "FY 22-23": {
+      revenue: 131384330,
+      grossProfit: 26702100,
+      gpPct: 20,
+      ebitda: 7999120,
+      ebitdaPct: 6,
+      pbt: -730050,
+      pbtPct: -1,
+      pat: -935320,
+      patPct: -1,
+      totalAssets: 304614520,
+      netWorth: 96902340,
+      workingCapital: 33848910,
+      debtorsTurnover: 57.53,
+      creditorsTurnover: 1.13
+    },
+    "FY 21-22": {
+      revenue: 158618640,
+      grossProfit: 27637340,
+      gpPct: 17,
+      ebitda: 9065840,
+      ebitdaPct: 6,
+      pbt: 546480,
+      pbtPct: 0,
+      pat: 274600,
+      patPct: 0,
+      totalAssets: 205377620,
+      netWorth: 91837660,
+      workingCapital: 25302370,
+      debtorsTurnover: 91.47,
+      creditorsTurnover: 2.92
+    }
+  };
+
+  // ===== UTILS =====
+  function formatNumber(value) {
+    if (value === null || value === undefined || isNaN(value)) return "--";
+    return value.toLocaleString("en-IN");
+  }
+
+  function formatPercent(value) {
+    if (value === null || value === undefined || isNaN(value)) return "--";
+    return value.toLocaleString("en-IN", { maximumFractionDigits: 1 }) + "%";
+  }
+
+  function formatRatio(value) {
+    if (value === null || value === undefined || isNaN(value)) return "--";
+    return value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  }
+
+  // ===== DOM ELEMENTS =====
+  const yearLabel = document.getElementById("selected-year-label");
+  const patCard = document.getElementById("pat-card");
+
+  const revEl = document.getElementById("rev-value");
+  const gpEl = document.getElementById("gp-value");
+  const gpPctEl = document.getElementById("gp-pct");
+  const ebitdaEl = document.getElementById("ebitda-value");
+  const ebitdaPctEl = document.getElementById("ebitda-pct");
+  const patEl = document.getElementById("pat-value");
+  const patPctEl = document.getElementById("pat-pct");
+  const netWorthEl = document.getElementById("networth-value");
+  const wcEl = document.getElementById("wc-value");
+  const assetsEl = document.getElementById("assets-value");
+  const debtorsEl = document.getElementById("debtors-turnover");
+  const creditorsEl = document.getElementById("creditors-turnover");
+
+  // ===== INITIAL CHART DATA =====
+  const revSeries = years.map(y => data[y].revenue);
+  const patSeries = years.map(y => data[y].pat);
+  const netWorthSeries = years.map(y => data[y].netWorth);
+  const wcSeries = years.map(y => data[y].workingCapital);
+
+  const revPatCtx = document.getElementById("revPatChart").getContext("2d");
+  const revPatChart = new Chart(revPatCtx, {
+    type: "line",
+    data: {
+      labels: years,
+      datasets: [
+        {
+          label: "Revenue",
+          data: revSeries,
+          borderWidth: 2,
+          borderColor: "rgba(250, 204, 21, 1)",
+          backgroundColor: "rgba(250, 204, 21, 0.15)",
+          tension: 0.35,
+          pointRadius: 3,
+          pointHoverRadius: 4,
+          yAxisID: "y"
+        },
+        {
+          label: "PAT",
+          data: patSeries,
+          borderWidth: 2,
+          borderColor: "rgba(34, 197, 94, 1)",
+          backgroundColor: "rgba(34, 197, 94, 0.12)",
+          tension: 0.35,
+          pointRadius: 3,
+          pointHoverRadius: 4,
+          yAxisID: "y1"
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: {
+          ticks: { color: "#9ca3af", font: { size: 11 } },
+          grid: { display: false }
+        },
+        y: {
+          position: "left",
+          ticks: {
+            color: "#9ca3af",
+            font: { size: 10 },
+            callback: v => v.toLocaleString("en-IN")
+          },
+          grid: { color: "rgba(30,64,175,0.35)" }
+        },
+        y1: {
+          position: "right",
+          ticks: {
+            color: "#9ca3af",
+            font: { size: 10 },
+            callback: v => v.toLocaleString("en-IN")
+          },
+          grid: { drawOnChartArea: false }
+        }
+      },
+      plugins: {
+        legend: {
+          labels: { color: "#e5e7eb", font: { size: 11 } }
+        }
+      }
+    }
+  });
+
+  const bsCtx = document.getElementById("bsChart").getContext("2d");
+  const bsChart = new Chart(bsCtx, {
+    type: "bar",
+    data: {
+      labels: years,
+      datasets: [
+        {
+          label: "Net Worth",
+          data: netWorthSeries,
+          backgroundColor: "rgba(59, 130, 246, 0.9)",
+          borderColor: "rgba(59, 130, 246, 1)",
+          borderWidth: 1,
+          borderRadius: 7
+        },
+        {
+          label: "Working Capital",
+          data: wcSeries,
+          backgroundColor: "rgba(168, 85, 247, 0.9)",
+          borderColor: "rgba(168, 85, 247, 1)",
+          borderWidth: 1,
+          borderRadius: 7
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: {
+          ticks: { color: "#9ca3af", font: { size: 11 } },
+          grid: { display: false }
+        },
+        y: {
+          ticks: {
+            color: "#9ca3af",
+            font: { size: 10 },
+            callback: v => v.toLocaleString("en-IN")
+          },
+          grid: { color: "rgba(30,64,175,0.35)" }
+        }
+      },
+      plugins: {
+        legend: {
+          labels: { color: "#e5e7eb", font: { size: 11 } }
+        }
+      }
+    }
+  });
+
+  // ===== UPDATE UI FOR SELECTED YEAR =====
+  function setYear(yearKey) {
+    const d = data[yearKey];
+    if (!d) return;
+
+    yearLabel.textContent = `Sorich Foils Pvt. Ltd. · ${yearKey}`;
+
+    revEl.textContent = formatNumber(d.revenue);
+    gpEl.textContent = formatNumber(d.grossProfit);
+    gpPctEl.textContent = formatPercent(d.gpPct);
+    ebitdaEl.textContent = formatNumber(d.ebitda);
+    ebitdaPctEl.textContent = formatPercent(d.ebitdaPct);
+    patEl.textContent = formatNumber(d.pat);
+    patPctEl.textContent = formatPercent(d.patPct);
+    netWorthEl.textContent = formatNumber(d.netWorth);
+    wcEl.textContent = formatNumber(d.workingCapital);
+    assetsEl.textContent = formatNumber(d.totalAssets);
+    debtorsEl.textContent = formatRatio(d.debtorsTurnover);
+    creditorsEl.textContent = formatRatio(d.creditorsTurnover);
+
+    if (d.pat < 0) {
+      patCard.classList.add("negative");
+    } else {
+      patCard.classList.remove("negative");
+    }
+  }
+
+  // Year switch buttons
+  document.querySelectorAll(".year-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".year-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const yearKey = btn.getAttribute("data-year");
+      setYear(yearKey);
+    });
+  });
+
+  // Initial load – latest year
+  setYear("FY 25-26 Sep");
+</script>
+</body>
+</html>
